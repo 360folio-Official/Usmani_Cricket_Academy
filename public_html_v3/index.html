@@ -319,29 +319,126 @@
     <section class="register" id="register">
       <div class="sec-head">
         <p class="label">(07) Register</p>
-        <h2 class="h2">Put your name <i>on the team sheet.</i></h2>
-        <p class="sub">Registration is Rs. 2,000, paid once, then Rs. 8,000 a month. You can pay online with the <a href="#pay">QR code</a>.</p>
+        <h2 class="h2">The registration <i>form.</i></h2>
+        <p class="sub">This is our paper registration form, online. Fill it in and send it to us, then print it or save it as a PDF if you'd like a copy. Registration is Rs. 2,000, paid once, then Rs. 8,000 a month. You can pay online with the <a href="#pay">QR code</a>.</p>
       </div>
-      <form class="sheet" id="reg-form" action="register.php" method="post" novalidate>
-        <div class="sheet-head"><span>Team sheet</span><span>UCA / <span id="sheet-date"></span></span></div>
-        <label class="line"><span class="ln">01</span><span class="lt">Player name</span><input name="name" type="text" required maxlength="100" autocomplete="name"></label>
-        <label class="line"><span class="ln">02</span><span class="lt">Age</span><input name="age" type="number" min="4" max="60" required inputmode="numeric"></label>
-        <label class="line"><span class="ln">03</span><span class="lt">Phone / WhatsApp</span><input name="phone" type="tel" required maxlength="20" placeholder="03XX XXXXXXX" autocomplete="tel"></label>
-        <label class="line"><span class="ln">04</span><span class="lt">Guardian <em>(under 18)</em></span><input name="guardian" type="text" maxlength="100"></label>
-        <label class="line"><span class="ln">05</span><span class="lt">Email <em>(optional)</em></span><input name="email" type="email" maxlength="120" autocomplete="email"></label>
-        <div class="line batches-pick" role="radiogroup" aria-labelledby="batch-lbl">
-          <span class="ln">06</span><span class="lt" id="batch-lbl">Batch</span>
-          <div class="chips">
-            <label><input type="radio" name="batch" value="Precinct 2 - All ages" required><span>P2 &middot; All ages</span></label>
-            <label><input type="radio" name="batch" value="Diamond - Precinct 12 (Under 14)"><span>Diamond &middot; Under 14</span></label>
-            <label><input type="radio" name="batch" value="Platinum - Precinct 12 (14+)"><span>Platinum &middot; 14+</span></label>
+
+      <form class="reg-wrap" id="reg-form" action="register.php" method="post" enctype="multipart/form-data" novalidate>
+        <div class="paper" id="paper">
+          <img class="paper-bg" src="assets/form/registration-sheet.jpg" alt="" width="1655" height="2340">
+
+          <!-- phone layout only: the sheet header -->
+          <div class="m-head">
+            <img src="assets/form/uca-logo.png" alt="Usmani Cricket Academy #HOWZAT" width="900" height="194">
+            <p class="m-title">Registration <span>Form</span></p>
+          </div>
+
+          <!-- photo box -->
+          <label class="f f-photo" style="--x:465.6;--y:56.2;--w:106.5;--h:103">
+            <input type="file" id="rf-photo" accept="image/*">
+            <img class="photo-img" alt="Player photo" hidden>
+            <span class="photo-hint">+ Add photo</span>
+            <span class="ml">Player photo <em>(optional)</em></span>
+          </label>
+
+          <div class="f" style="--x:108.4;--y:207.4;--w:186.6;--h:18.6">
+            <label class="ml" for="rf-name">Full name</label>
+            <input id="rf-name" name="full_name" type="text" required maxlength="80" autocomplete="name">
+            <span class="pv"></span>
+          </div>
+          <div class="f" style="--x:385.4;--y:207.4;--w:187.4;--h:18.6">
+            <label class="ml" for="rf-father">Father's name</label>
+            <input id="rf-father" name="father_name" type="text" required maxlength="80">
+            <span class="pv"></span>
+          </div>
+          <div class="f" style="--x:108.4;--y:230.6;--w:186.6;--h:18.4">
+            <label class="ml" for="rf-dob">D.O.B.</label>
+            <input id="rf-dob" name="dob" type="date" required min="1960-01-01">
+            <span class="pv"></span>
+          </div>
+          <div class="f" style="--x:385.4;--y:230.6;--w:187.4;--h:18.4">
+            <label class="ml" for="rf-contact">Contact no.</label>
+            <input id="rf-contact" name="contact" type="tel" required maxlength="20" placeholder="03XX XXXXXXX" autocomplete="tel">
+            <span class="pv"></span>
+          </div>
+          <div class="f" style="--x:108.4;--y:252.3;--w:463.6;--h:19.4">
+            <label class="ml" for="rf-address">Address</label>
+            <input id="rf-address" name="address" type="text" required maxlength="160" autocomplete="street-address">
+            <span class="pv"></span>
+          </div>
+          <div class="f" style="--x:108.4;--y:275.3;--w:186.6;--h:19.4">
+            <label class="ml" for="rf-gender">Gender</label>
+            <select id="rf-gender" name="gender" required>
+              <option value=""></option>
+              <option>Male</option>
+              <option>Female</option>
+            </select>
+            <span class="pv"></span>
+          </div>
+
+          <fieldset class="grp grp-size">
+            <legend class="ml">Uniform size</legend>
+            <label class="tk tk-line" style="--x:393.3;--y:279.5;--w:37.4;--h:13"><input type="radio" name="uniform" value="S" required><span class="ml">S</span><i></i></label>
+            <label class="tk tk-line" style="--x:461.6;--y:279.5;--w:42.9;--h:13"><input type="radio" name="uniform" value="M"><span class="ml">M</span><i></i></label>
+            <label class="tk tk-line" style="--x:528.9;--y:279.5;--w:38.2;--h:13"><input type="radio" name="uniform" value="L"><span class="ml">L</span><i></i></label>
+          </fieldset>
+
+          <fieldset class="grp grp-branch">
+            <legend class="ml">Branch</legend>
+            <label class="tk tk-box" style="--x:180.3;--y:363.9;--w:25.4;--h:19.2">
+              <input type="radio" name="branch" value="dolphin" required><i></i>
+              <span class="m-info"><b><em>UCA</em> Dolphin</b>Precinct 02 Sports Complex, BTK<br>Boys and girls &middot; Age limit 15 years<br>3 days a week &middot; Mon, Tue, Wed &middot; 5pm to 8pm</span>
+            </label>
+            <label class="tk tk-box" style="--x:364.6;--y:363.9;--w:25.4;--h:19.2">
+              <input type="radio" name="branch" value="diamond"><i></i>
+              <span class="m-info"><b><em>UCA</em> Diamond</b>Precinct 12 Sports Complex, BTK<br>Boys and girls &middot; Age limit 15 years<br>3 days a week &middot; Thu, Fri, Sat &middot; 5pm to 8pm</span>
+            </label>
+            <label class="tk tk-box" style="--x:548.8;--y:364.6;--w:25.4;--h:18.6">
+              <input type="radio" name="branch" value="platinum"><i></i>
+              <span class="m-info"><b><em>UCA</em> Platinum</b>Precinct 12 Sports Complex, BTK<br>Boys &middot; No age limit<br>3 days a week &middot; Mon, Tue, Wed &middot; 5pm to 8pm</span>
+            </label>
+          </fieldset>
+
+          <!-- the paper form said 04 days; the academy runs 3 days a week -->
+          <span class="ov" style="--x:59.6;--y:430.9">03 DAYS A WEEK</span>
+          <span class="ov" style="--x:59.6;--y:453.4">MON -TUE-WED</span>
+          <span class="ov" style="--x:241.6;--y:435.7">03 DAYS A WEEK</span>
+          <span class="ov" style="--x:241.6;--y:453.4">THU -FRI-SAT</span>
+          <span class="ov" style="--x:420.2;--y:430.9">03 DAYS A WEEK</span>
+          <span class="ov" style="--x:420.2;--y:453.4">MON -TUE-WED</span>
+
+          <!-- acknowledgement blanks fill themselves from the fields above -->
+          <span class="ack" data-ack="father_name" style="--x:47.1;--y:681.4;--w:123.8;--h:10"></span>
+          <span class="ack" data-ack="full_name" style="--x:264.5;--y:681.4;--w:116.2;--h:10"></span>
+
+          <!-- phone layout only: rules and acknowledgement -->
+          <div class="m-rules">
+            <p class="m-sub">Rules &amp; <span>regulations</span></p>
+            <ul>
+              <li>Players will remain punctual during all sessions.</li>
+              <li>Players will come in proper uniform.</li>
+              <li>All instructions by the coach shall be strictly followed.</li>
+              <li>The coach is authorised to refuse any applicant for misbehaviour or for breaking the rules and regulations.</li>
+              <li>Players are not allowed to bring valuables, ornaments or mobile phones onto the field. In case of loss, management will not be responsible.</li>
+              <li>The monthly fee shall be paid within the first week of every month to avoid late surcharges.</li>
+              <li>Parents are not allowed to enter the ground during practice sessions.</li>
+            </ul>
+            <p class="m-sub">Acknowledgement</p>
+            <p>I, <b data-ack="father_name">________</b>, father / guardian of <b data-ack="full_name">________</b>, agree to all rules, regulations and policies of Usmani Cricket Academy and will strictly instruct the child to follow the same. I agree that during training sessions Usmani Cricket Academy is not responsible for any accident or injury caused.</p>
           </div>
         </div>
-        <label class="line"><span class="ln">07</span><span class="lt">Notes <em>(optional)</em></span><input name="message" type="text" maxlength="1000"></label>
+
         <div class="hp" aria-hidden="true"><label>Leave empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
-        <div class="sheet-foot">
+
+        <div class="reg-actions">
+          <label class="agree"><input type="checkbox" name="agree" value="1" required><span>As father / guardian, I agree to the rules, regulations and acknowledgement on this form.</span></label>
           <p class="form-status" role="status" aria-live="polite"></p>
-          <button class="btn-lime" type="submit">Sign the sheet &#8599;</button>
+          <div class="reg-btns">
+            <button class="btn-lime" type="submit">Submit registration &#8599;</button>
+            <button class="btn-line" type="button" id="reg-preview" aria-pressed="false">Preview</button>
+            <button class="btn-line" type="button" id="reg-print">Print / Save PDF</button>
+          </div>
+          <p class="reg-note">Printing gives you the academy form, filled in, on one A4 page. Sign it and bring it to the ground. To keep a PDF, choose &ldquo;Save as PDF&rdquo; in the print window.</p>
         </div>
       </form>
     </section>

@@ -8,9 +8,6 @@
   if (!hasGsap) root.classList.remove('js');
 
   document.getElementById('year').textContent = new Date().getFullYear();
-  var d = new Date();
-  document.getElementById('sheet-date').textContent =
-    String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
 
   /* ---------- Menu ---------- */
   var menuBtn = document.querySelector('.menu-btn');
@@ -242,7 +239,7 @@
       .from('.hero-word', { yPercent: 110, duration: 1.2, stagger: 0.12, delay: 0.15 })
       .from('.hero-anim', { y: 24, opacity: 0, duration: 0.9, stagger: 0.08 }, '-=0.8');
 
-    var rv = '.sec-head, .board, .week-grid, .ticket-wrap, .gate, .drill-list li, .polaroid, .partner-row, .sheet, .contact-grid > *';
+    var rv = '.sec-head, .board, .week-grid, .ticket-wrap, .gate, .drill-list li, .polaroid, .partner-row, .reg-wrap, .contact-grid > *';
     document.querySelectorAll(rv).forEach(function (el) { el.classList.add('rv'); });
     ScrollTrigger.batch('.rv', {
       start: 'top 88%', once: true,
@@ -270,37 +267,169 @@
     });
   }
 
-  /* ---------- Registration (team sheet) ---------- */
+  /* ---------- Registration: the paper form, online ---------- */
   var form = document.getElementById('reg-form');
+  var paper = document.getElementById('paper');
   var status = form.querySelector('.form-status');
   var submit = form.querySelector('button[type=submit]');
+  var previewBtn = document.getElementById('reg-preview');
+  var printBtn = document.getElementById('reg-print');
+  var photoInput = document.getElementById('rf-photo');
+  var photoImg = paper.querySelector('.photo-img');
+  var photoHint = paper.querySelector('.photo-hint');
+  var photoBlob = null;
+  var F = form.elements;
+
+  var dobIn = F.dob;
+  dobIn.max = new Date().toISOString().slice(0, 10);
 
   function setStatus(msg, type) { status.textContent = msg; status.className = 'form-status' + (type ? ' ' + type : ''); }
-  function mark(el, bad) { el.closest('.line').classList.toggle('invalid', bad); return !bad; }
+
+  function fmtDate(v) {
+    var p = (v || '').split('-');
+    return p.length === 3 ? p[2] + ' / ' + p[1] + ' / ' + p[0] : '';
+  }
+
+  // shrink a line of ink until it fits its blank (ratio is scale-free, so it holds in print)
+  function fit(el) {
+    el.style.setProperty('--fit', 1);
+    if (el.clientWidth && el.scrollWidth > el.clientWidth) {
+      el.style.setProperty('--fit', Math.max(0.5, (el.clientWidth / el.scrollWidth) * 0.97).toFixed(3));
+    }
+  }
+
+  // copy every value onto the sheet: the preview lines and the acknowledgement blanks
+  function sync() {
+    paper.querySelectorAll('.f').forEach(function (f) {
+      var el = f.querySelector('input:not([type=file]), select'), pv = f.querySelector('.pv');
+      if (!el || !pv) return;
+      pv.textContent = el.name === 'dob' ? fmtDate(el.value) : el.value.trim();
+    });
+    paper.querySelectorAll('[data-ack]').forEach(function (a) {
+      var v = F[a.getAttribute('data-ack')].value.trim();
+      a.textContent = v || (a.classList.contains('ack') ? '' : '________');
+    });
+  }
+  function fitAll() { paper.querySelectorAll('.pv, .ack').forEach(fit); }
+
+  form.addEventListener('input', function (e) {
+    sync();
+    var box = e.target.closest('.f, .tk');
+    if (box) clearMark(e.target);
+    if (e.target.name === 'agree') e.target.closest('.agree').classList.remove('invalid');
+    submit.disabled = false;
+  });
+  form.addEventListener('change', function (e) {
+    if (e.target.type === 'radio' || e.target.type === 'checkbox' || e.target.tagName === 'SELECT') {
+      clearMark(e.target);
+      if (e.target.name === 'agree') e.target.closest('.agree').classList.remove('invalid');
+      sync();
+    }
+  });
+
+  /* photo: shrink on the phone before upload, show it in the box */
+  photoInput.addEventListener('change', function () {
+    var file = photoInput.files && photoInput.files[0];
+    if (!file || !/^image\//.test(file.type)) return;
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function () {
+      var max = 900, s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      var c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(function (blob) {
+        photoBlob = blob;
+        photoImg.src = URL.createObjectURL(blob);
+        photoImg.hidden = false;
+        photoHint.textContent = 'Change photo';
+      }, 'image/jpeg', 0.86);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); setStatus('That photo could not be opened. Try a JPG or PNG.', 'err'); };
+    img.src = url;
+  });
+
+  /* validation */
+  function marks(el) {
+    if (el.type === 'radio') return form.querySelectorAll('input[name="' + el.name + '"]');
+    return [el];
+  }
+  function mark(el, bad) {
+    Array.prototype.forEach.call(marks(el), function (m) {
+      var box = m.closest('.f, .tk, .agree');
+      if (box) box.classList.toggle('invalid', bad);
+    });
+    return !bad;
+  }
+  function clearMark(el) { if (el && el.name) mark(el, false); }
+
+  function age(v) {
+    var d = new Date(v + 'T00:00:00');
+    if (isNaN(d)) return -1;
+    var n = new Date(), a = n.getFullYear() - d.getFullYear();
+    if (n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) a--;
+    return a;
+  }
 
   function validate() {
-    var f = form.elements, ok = true;
-    ok = mark(f.name, !f.name.value.trim()) && ok;
-    ok = mark(f.age, !(+f.age.value >= 4 && +f.age.value <= 60)) && ok;
-    ok = mark(f.phone, !/^[+\d][\d\s-]{9,18}$/.test(f.phone.value.trim())) && ok;
-    ok = mark(f.email, !!f.email.value && !f.email.checkValidity()) && ok;
-    ok = mark(form.querySelector('.chips input'), !form.querySelector('.chips input:checked')) && ok;
+    var ok = true, a = age(F.dob.value);
+    ok = mark(F.full_name, !F.full_name.value.trim()) && ok;
+    ok = mark(F.father_name, !F.father_name.value.trim()) && ok;
+    ok = mark(F.dob, !(a >= 3 && a <= 70)) && ok;
+    ok = mark(F.contact, !/^[+\d][\d\s-]{9,18}$/.test(F.contact.value.trim())) && ok;
+    ok = mark(F.address, !F.address.value.trim()) && ok;
+    ok = mark(F.gender, !F.gender.value) && ok;
+    ok = mark(form.querySelector('[name=uniform]'), !form.querySelector('[name=uniform]:checked')) && ok;
+    ok = mark(form.querySelector('[name=branch]'), !form.querySelector('[name=branch]:checked')) && ok;
+    ok = mark(F.agree, !F.agree.checked) && ok;
     return ok;
   }
 
+  /* preview: the filled sheet, read-only (on phones too) */
+  function setPreview(on) {
+    sync();
+    paper.classList.toggle('is-preview', on);
+    previewBtn.setAttribute('aria-pressed', on);
+    previewBtn.textContent = on ? 'Back to editing' : 'Preview';
+    if (on) { fitAll(); paper.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); }
+  }
+  previewBtn.addEventListener('click', function () { setPreview(!paper.classList.contains('is-preview')); });
+
+  /* print: same sheet, A4. beforeprint also catches Ctrl+P */
+  function toPrint() { sync(); paper.classList.add('is-print'); fitAll(); }
+  window.addEventListener('beforeprint', toPrint);
+  window.addEventListener('afterprint', function () { paper.classList.remove('is-print'); });
+  printBtn.addEventListener('click', function () { toPrint(); window.print(); });
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (!validate()) { setStatus('Check the lines marked in red.', 'err'); return; }
+    if (!validate()) {
+      if (paper.classList.contains('is-preview')) setPreview(false);
+      setStatus('Please complete the boxes marked in red.', 'err');
+      var first = form.querySelector('.invalid');
+      if (first) first.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+      return;
+    }
+    var fd = new FormData(form);
+    if (photoBlob) fd.append('photo', photoBlob, 'photo.jpg');
     submit.disabled = true;
     setStatus('Sending…');
-    fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+    fetch(form.action, { method: 'POST', body: fd, headers: { Accept: 'application/json' } })
       .then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
       .then(function (res) {
-        if (res.ok && res.data.ok) { form.reset(); setStatus(res.data.message, 'ok'); }
-        else setStatus((res.data && res.data.message) || 'Something went wrong. Please call us.', 'err');
+        if (res.ok && res.data.ok) {
+          setStatus(res.data.message + ' Use Print / Save PDF to keep a copy of your form.', 'ok');
+          submit.textContent = 'Sent ✓';
+          return;
+        }
+        submit.disabled = false;
+        setStatus((res.data && res.data.message) || 'Something went wrong. Please call us.', 'err');
       })
-      .catch(function () { setStatus('Could not send. Call +92 300 938 2539.', 'err'); })
-      .then(function () { submit.disabled = false; });
+      .catch(function () { submit.disabled = false; setStatus('Could not send. Call +92 300 938 2539.', 'err'); });
   });
-  if (/[?&]registered=1/.test(location.search)) setStatus('You are on the sheet. We will call you shortly.', 'ok');
+  form.addEventListener('input', function () {
+    if (submit.textContent !== 'Submit registration ↗') submit.textContent = 'Submit registration ↗';
+  });
+  if (/[?&]registered=1/.test(location.search)) setStatus('Thank you! Your registration has been sent. We will call you shortly.', 'ok');
+  sync();
 })();
