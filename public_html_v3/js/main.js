@@ -283,6 +283,21 @@
   var dobIn = F.dob;
   dobIn.max = new Date().toISOString().slice(0, 10);
 
+  // today's date beside the signature
+  var today = new Date();
+  document.getElementById('sheet-date').textContent =
+    String(today.getDate()).padStart(2, '0') + ' / ' + String(today.getMonth() + 1).padStart(2, '0') + ' / ' + today.getFullYear();
+
+  // acknowledgement blanks follow the father's and player's names until edited by hand
+  var follow = { father_name: F.ack_guardian, full_name: F.ack_child };
+  function followNames(src) {
+    var dst = follow[src.name];
+    if (dst && !dst.dataset.edited) dst.value = src.value;
+  }
+  [F.ack_guardian, F.ack_child].forEach(function (el) {
+    el.addEventListener('input', function () { el.dataset.edited = el.value.trim() ? '1' : ''; });
+  });
+
   function setStatus(msg, type) { status.textContent = msg; status.className = 'form-status' + (type ? ' ' + type : ''); }
 
   function fmtDate(v) {
@@ -313,16 +328,15 @@
   function fitAll() { paper.querySelectorAll('.pv, .ack').forEach(fit); }
 
   form.addEventListener('input', function (e) {
+    followNames(e.target);
+    if (follow[e.target.name]) clearMark(follow[e.target.name]);
     sync();
-    var box = e.target.closest('.f, .tk');
-    if (box) clearMark(e.target);
-    if (e.target.name === 'agree') e.target.closest('.agree').classList.remove('invalid');
+    clearMark(e.target);
     submit.disabled = false;
   });
   form.addEventListener('change', function (e) {
     if (e.target.type === 'radio' || e.target.type === 'checkbox' || e.target.tagName === 'SELECT') {
       clearMark(e.target);
-      if (e.target.name === 'agree') e.target.closest('.agree').classList.remove('invalid');
       sync();
     }
   });
@@ -356,7 +370,7 @@
   }
   function mark(el, bad) {
     Array.prototype.forEach.call(marks(el), function (m) {
-      var box = m.closest('.f, .tk, .agree');
+      var box = m.closest('.f, .tk');
       if (box) box.classList.toggle('invalid', bad);
     });
     return !bad;
@@ -381,6 +395,9 @@
     ok = mark(F.gender, !F.gender.value) && ok;
     ok = mark(form.querySelector('[name=uniform]'), !form.querySelector('[name=uniform]:checked')) && ok;
     ok = mark(form.querySelector('[name=branch]'), !form.querySelector('[name=branch]:checked')) && ok;
+    ok = mark(F.ack_guardian, !F.ack_guardian.value.trim()) && ok;
+    ok = mark(F.ack_child, !F.ack_child.value.trim()) && ok;
+    ok = mark(F.signature, !F.signature.value.trim()) && ok;
     ok = mark(F.agree, !F.agree.checked) && ok;
     return ok;
   }

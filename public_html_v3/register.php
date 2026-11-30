@@ -65,6 +65,14 @@ $data = [
     'gender'      => field('gender', 10),
     'uniform'     => field('uniform', 2),
     'branch'      => field('branch', 20),
+    'fee_registration' => field('fee_registration', 30),
+    'fee_monthly'      => field('fee_monthly', 30),
+    'price_uniform'    => field('price_uniform', 30),
+    'price_upper'      => field('price_upper', 30),
+    'price_cap'        => field('price_cap', 30),
+    'ack_guardian'     => field('ack_guardian', 80),
+    'ack_child'        => field('ack_child', 80),
+    'signature'        => field('signature', 80),
     'photo'       => '',
 ];
 
@@ -87,6 +95,8 @@ if ($data['address'] === '')                                   $errors[] = 'addr
 if (!in_array($data['gender'], GENDERS, true))                 $errors[] = 'gender';
 if (!in_array($data['uniform'], SIZES, true))                  $errors[] = 'uniform size';
 if (!isset(BRANCHES[$data['branch']]))                         $errors[] = 'branch';
+if ($data['ack_guardian'] === '' || $data['ack_child'] === '') $errors[] = 'acknowledgement names';
+if ($data['signature'] === '')                                 $errors[] = 'signature';
 if (field('agree') !== '1')                                    $errors[] = 'agreement';
 
 if ($errors) {
@@ -122,12 +132,21 @@ if (isset($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK
 
 /* ---------- Save to CSV ---------- */
 $file = $dir . '/registrations.csv';
+$header = array_merge(['date'], array_keys($data), ['ip']);
+// a file started by an older version of the form has other columns: keep it aside
+if (file_exists($file) && ($old = @fopen($file, 'r'))) {
+    $first = fgetcsv($old);
+    fclose($old);
+    if ($first !== $header) {
+        @rename($file, $dir . '/registrations-before-' . date('Ymd-His') . '.csv');
+    }
+}
 $isNew = !file_exists($file);
 $saved = false;
 if ($fh = @fopen($file, 'a')) {
     if (flock($fh, LOCK_EX)) {
         if ($isNew) {
-            fputcsv($fh, ['date', 'full_name', 'father_name', 'dob', 'age', 'contact', 'address', 'gender', 'uniform', 'branch', 'photo', 'ip']);
+            fputcsv($fh, $header);
         }
         // Leading = + - @ would be run as formulas when opened in Excel
         $row = array_map(function ($v) {
@@ -152,7 +171,15 @@ $text = "New registration - Usmani Cricket Academy\n\n"
       . "Uniform size:  {$data['uniform']}\n"
       . "Branch:        {$data['branch']}\n"
       . "Photo:         " . ($data['photo'] !== '' ? 'attached (saved as data/' . $data['photo'] . ')' : 'none') . "\n\n"
-      . "The father / guardian ticked the box agreeing to the rules, regulations and acknowledgement.\n";
+      . "Joining process\n"
+      . "a) Registration fee: {$data['fee_registration']}\n"
+      . "b) Uniform price:    {$data['price_uniform']}\n"
+      . "c) Monthly fee:      {$data['fee_monthly']}\n"
+      . "d) Upper price:      {$data['price_upper']}\n"
+      . "e) Cap price:        {$data['price_cap']}\n\n"
+      . "Acknowledgement: I {$data['ack_guardian']}, father / guardian of {$data['ack_child']}, agree to all rules,\n"
+      . "regulations and policies of Usmani Cricket Academy (box ticked).\n"
+      . "Signed (typed): {$data['signature']}  on " . date('d/m/Y') . "\n";
 
 $subject = 'New registration: ' . $data['full_name'] . ' (' . $data['branch'] . ')';
 $headers = 'From: Usmani Cricket Academy <' . REGISTRATION_FROM . ">\r\nMIME-Version: 1.0\r\n";

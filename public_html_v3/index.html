@@ -14,8 +14,8 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@900&family=Big+Shoulders+Display:wght@700;800;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@900&family=Big+Shoulders+Display:wght@700;800;900&family=Caveat:wght@600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=4">
   <script>document.documentElement.classList.add('js', 'in-hero');</script>
 </head>
 <body>
@@ -413,18 +413,36 @@
           <span class="ov" style="--x:240.1;--y:472.8">TIMINGS 3:30PM -6PM</span>
           <span class="ov" style="--x:420.2;--y:472.8">TIMINGS 3:30PM -6PM</span>
 
-          <!-- joining fees from the website (uniform, upper and cap prices are not published, so left blank) -->
-          <span class="ov" style="--x:152;--y:524.4">RS. 2,000</span>
-          <span class="ov" style="--x:360;--y:521.6">RS. 8,000</span>
+          <!-- joining process: five price lines (registration and monthly fee prefilled from the website) -->
+          <p class="m-sub m-only">Joining <span>process</span></p>
+          <div class="f f-line" style="--x:118.4;--y:524.6;--w:115.8;--h:12">
+            <label class="ml" for="rf-fee-reg">a) Registration fee</label>
+            <input id="rf-fee-reg" name="fee_registration" type="text" maxlength="30" value="Rs. 2,000">
+            <span class="pv"></span>
+          </div>
+          <div class="f f-line" style="--x:122.7;--y:550.3;--w:116.2;--h:12">
+            <label class="ml" for="rf-uniform-price">b) UCA uniform price</label>
+            <input id="rf-uniform-price" name="price_uniform" type="text" maxlength="30">
+            <span class="pv"></span>
+          </div>
+          <div class="f f-line" style="--x:328.3;--y:521.8;--w:102.7;--h:12">
+            <label class="ml" for="rf-fee-month">c) Monthly fee</label>
+            <input id="rf-fee-month" name="fee_monthly" type="text" maxlength="30" value="Rs. 8,000">
+            <span class="pv"></span>
+          </div>
+          <div class="f f-line" style="--x:345.8;--y:549.6;--w:85.3;--h:12">
+            <label class="ml" for="rf-upper-price">d) UCA upper price</label>
+            <input id="rf-upper-price" name="price_upper" type="text" maxlength="30">
+            <span class="pv"></span>
+          </div>
+          <div class="f f-line" style="--x:526.4;--y:548.8;--w:54.1;--h:12">
+            <label class="ml" for="rf-cap-price">e) UCA cap price</label>
+            <input id="rf-cap-price" name="price_cap" type="text" maxlength="30">
+            <span class="pv"></span>
+          </div>
 
-          <!-- acknowledgement blanks fill themselves from the fields above -->
-          <span class="ack" data-ack="father_name" style="--x:47.1;--y:681.4;--w:123.8;--h:10"></span>
-          <span class="ack" data-ack="full_name" style="--x:264.5;--y:681.4;--w:116.2;--h:10"></span>
-
-          <!-- phone layout only: rules and acknowledgement -->
+          <!-- phone layout only: rules and acknowledgement text -->
           <div class="m-rules">
-            <p class="m-sub">Joining <span>process</span></p>
-            <p>Registration fee: <b>Rs. 2,000</b>, paid once. Monthly fee: <b>Rs. 8,000</b>. The office will tell you the uniform, upper and cap prices.</p>
             <p class="m-sub">Rules &amp; <span>regulations</span></p>
             <ul>
               <li>Players will remain punctual during all sessions.</li>
@@ -436,14 +454,40 @@
               <li>Parents are not allowed to enter the ground during practice sessions.</li>
             </ul>
             <p class="m-sub">Acknowledgement</p>
-            <p>I, <b data-ack="father_name">________</b>, father / guardian of <b data-ack="full_name">________</b>, agree to all rules, regulations and policies of Usmani Cricket Academy and will strictly instruct the child to follow the same. I agree that during training sessions Usmani Cricket Academy is not responsible for any accident or injury caused.</p>
+            <p>I, <b data-ack="ack_guardian">________</b>, father / guardian of <b data-ack="ack_child">________</b>, agree to all rules, regulations and policies of Usmani Cricket Academy and will strictly instruct the child to follow the same. I agree that during training sessions Usmani Cricket Academy is not responsible for any accident or injury caused.</p>
           </div>
+
+          <!-- acknowledgement blanks: start as the father's and player's names, editable -->
+          <div class="f f-line f-ack" style="--x:47.1;--y:681.2;--w:123.8;--h:10.6">
+            <label class="ml" for="rf-ack-g">I (father / guardian)</label>
+            <input id="rf-ack-g" name="ack_guardian" type="text" required maxlength="80">
+            <span class="pv"></span>
+          </div>
+          <div class="f f-line f-ack" style="--x:264.5;--y:681.2;--w:116.2;--h:10.6">
+            <label class="ml" for="rf-ack-c">Father / guardian of (player)</label>
+            <input id="rf-ack-c" name="ack_child" type="text" required maxlength="80">
+            <span class="pv"></span>
+          </div>
+
+          <!-- parent / guardian signature: typed name on the line -->
+          <div class="f f-line f-sign" style="--x:42.5;--y:737;--w:171.2;--h:17">
+            <label class="ml" for="rf-sign">Parent / guardian signature with name <em>(type your name)</em></label>
+            <input id="rf-sign" name="signature" type="text" required maxlength="80">
+            <span class="pv"></span>
+          </div>
+
+          <!-- consent and date, under the signature line -->
+          <label class="f f-agree" style="--x:42.5;--y:777;--w:270;--h:20">
+            <input type="checkbox" name="agree" value="1" required><i></i>
+            <span>I agree to the rules, regulations and acknowledgement on this form.</span>
+          </label>
+          <span class="ov ov-date" style="--x:42.5;--y:801">DATE:</span>
+          <span class="ack ack-date" id="sheet-date" style="--x:72;--y:800.6;--w:90;--h:10"></span>
         </div>
 
         <div class="hp" aria-hidden="true"><label>Leave empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
 
         <div class="reg-actions">
-          <label class="agree"><input type="checkbox" name="agree" value="1" required><span>As father / guardian, I agree to the rules, regulations and acknowledgement on this form.</span></label>
           <p class="form-status" role="status" aria-live="polite"></p>
           <div class="reg-btns">
             <button class="btn-lime" type="submit">Submit registration &#8599;</button>
@@ -499,7 +543,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/main.js?v=4"></script>
   <script src="js/stadium.js"></script>
 </body>
 </html>

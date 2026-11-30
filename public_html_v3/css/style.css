@@ -417,10 +417,51 @@ html:not(.js) .manifesto-text .w { opacity: 1; }
   .paper:not(.is-preview):not(.is-print) .m-info { display: block; font: 700 .8rem/1.45 Arial, sans-serif; color: #333; }
   .m-info b { display: block; margin-bottom: 4px; font: 700 1.3rem/1.1 Georgia, "Times New Roman", serif; text-transform: uppercase; color: #111; }
 
-  .paper:not(.is-preview):not(.is-print) .m-rules { display: block; margin-top: 18px; font-size: .86rem; color: #333; }
+  .paper:not(.is-preview):not(.is-print) .m-rules { display: block; margin: 18px 0 16px; font-size: .86rem; color: #333; }
   .m-sub { margin: 16px 0 6px; font: 800 1.25rem/1 var(--f-head); text-transform: uppercase; color: #111; }
   .m-rules ul { margin: 0; padding-left: 18px; }
   .m-rules b { color: var(--ink); }
+}
+
+/* lower half of the sheet: price lines, acknowledgement blanks, signature, consent */
+.m-only { display: none; }
+.paper .f-line input { padding: 0 calc(2 * var(--u)); font-size: calc(9 * var(--u)); }
+.paper .f-line .pv { padding: 0 calc(2 * var(--u)); font-size: calc(9 * var(--u) * var(--fit, 1)); }
+.paper .f-ack input, .paper .f-ack .pv { text-align: center; justify-content: center; font-size: calc(8.5 * var(--u) * var(--fit, 1)); }
+.paper .f-sign input, .paper .f-sign .pv {
+  font-family: Caveat, "Segoe Script", "Bradley Hand", cursive; font-weight: 600;
+  font-size: calc(15 * var(--u) * var(--fit, 1)); padding: 0 calc(3 * var(--u));
+}
+.paper .f-agree {
+  display: flex; align-items: center; gap: calc(5 * var(--u)); cursor: pointer;
+  font: 700 calc(7.6 * var(--u)) / 1.25 Arial, Helvetica, sans-serif; color: #232225;
+}
+.paper .f-agree input { position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; }
+.paper .f-agree i {
+  position: relative; flex: none; display: flex; align-items: center; justify-content: center;
+  width: calc(10 * var(--u)); height: calc(10 * var(--u)); border: calc(1.1 * var(--u)) solid #232225; background: rgba(208, 222, 255, .42);
+}
+.paper .f-agree input:checked + i::after { content: "\2713"; font: 700 calc(10 * var(--u)) / 1 Arial, sans-serif; color: var(--ink); }
+.paper .f-agree input:focus-visible + i { outline: 2px solid var(--uca); outline-offset: 1px; }
+.paper .f-agree.invalid i { background: rgba(223, 65, 63, .3); border-color: var(--uca); }
+.paper .f-agree.invalid span { color: var(--uca); }
+.paper:is(.is-preview, .is-print) .f-agree i { background: none; }
+.paper .ack-date { justify-content: flex-start; }
+
+@container regform (max-width: 699px) {
+  .paper:not(.is-preview):not(.is-print) .m-only { display: block; }
+  .paper:not(.is-preview):not(.is-print) .f-line input,
+  .paper:not(.is-preview):not(.is-print) .f-ack input { text-align: left; font-size: 16px; }
+  .paper:not(.is-preview):not(.is-print) .f-sign input { font-family: Caveat, "Segoe Script", cursive; font-size: 24px; }
+  .paper:not(.is-preview):not(.is-print) .f-agree {
+    position: relative; left: auto; top: auto; width: auto; height: auto;
+    gap: 12px; margin: 6px 0 4px; font: 700 15px/1.35 Arial, Helvetica, sans-serif;
+  }
+  .paper:not(.is-preview):not(.is-print) .f-agree i { width: 26px; height: 26px; border-width: 2px; background: #fff; }
+  .paper:not(.is-preview):not(.is-print) .f-agree input:checked + i::after { font-size: 20px; }
+}
+@media print {
+  .paper .f-agree i { background: none !important; }
 }
 
 /* under the sheet */
