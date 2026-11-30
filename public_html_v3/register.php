@@ -11,7 +11,7 @@
 // PLACEHOLDER: change to the inbox that should receive registrations.
 const REGISTRATION_TO   = 'usmanicricketacademy@gmail.com';
 // Sender must be an address on your own domain or many hosts reject the mail.
-const REGISTRATION_FROM = 'no-reply@example.com';
+const REGISTRATION_FROM = 'no-reply@usmanicricket.com';
 
 const BATCHES = [
     'Precinct 2 - All ages',
