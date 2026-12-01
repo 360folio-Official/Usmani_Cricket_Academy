@@ -199,7 +199,7 @@ function init() {
           // concourse band + ad boards at the base
           col = mix(col, vec3(0.01), step(16.0, h) * step(h, 21.0));
           float board = step(h, 1.4) * step(0.0, h);
-          col = mix(col, mix(vec3(0.84, 1.0, 0.23), vec3(0.95), step(0.5, fract(ang * 12.0))), board * 0.85);
+          col = mix(col, mix(vec3(1.0, 0.19, 0.19), vec3(0.95), step(0.5, fract(ang * 12.0))), board * 0.85);
           col *= 0.5 + 0.9 * clamp(1.0 - h / 60.0, 0.0, 1.0);
           gl_FragColor = vec4(applyFog(col, vWorld), 1.0);
         }
