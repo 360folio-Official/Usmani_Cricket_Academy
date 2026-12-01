@@ -771,3 +771,44 @@ body { font-family: var(--sans); }
 .ticket-sec .gate-scan::before, .ticket-sec .gate-scan::after { border-color: var(--bg); }
 .ticket-sec .gate-save { background: var(--bg); color: #fff; }
 .ticket-sec .gate-save:hover { background: #fff; color: var(--bg); }
+
+/* ==========================================================
+   Client feedback (Dec 2026): Anton, white menu, readable sizes
+   Small UI text moves from Big Shoulders to Anton (wider, clearer at
+   small sizes) and nothing drops below ~15px. Big headlines stay as they are.
+   ========================================================== */
+:root { --mono: "Anton", "Big Shoulders Display", Impact, sans-serif; --anton: "Anton", Impact, sans-serif; }
+html { font-synthesis: none; }   /* Anton has one weight: no fake bold */
+
+/* menu: Anton, white */
+.menu, .menu-open .hdr { color: #fff; }
+.menu a { font-family: var(--anton); font-weight: 400; font-size: clamp(2.4rem, min(7vw, 8.2vh), 5.4rem); line-height: 1.08; letter-spacing: .01em; }
+.menu small { font-family: var(--anton); font-size: 1.05rem; opacity: .85; }
+.menu-foot { font-family: var(--anton); font-size: clamp(1.2rem, 3vw, 1.6rem); letter-spacing: .02em; }
+.menu-foot, .menu-foot a { color: #fff; }
+
+/* the week: Anton (stand-in for Tungsten Bold), bigger */
+.week .h2, .day b { font-family: var(--anton); font-weight: 400; letter-spacing: .01em; }
+.day b { font-size: clamp(2.2rem, 3.6vw, 3.4rem); }
+.slot { font-family: var(--anton); font-size: clamp(1rem, 1.15vw, 1.15rem); letter-spacing: .02em; padding: 12px; }
+.week-foot { font-size: 1.05rem; }
+
+/* readable small text everywhere */
+.hdr { font-size: .95rem; }
+.label, .kicker { font-size: 1rem; }
+.d-no, .t-small, .t-meta dt, .stub-no, .t-reg, .shot-no, .frame figcaption span, .frame .cap span, .sound,
+.office-photo figcaption, .foot-row, .socials a, .over-label, .scroll-hint, .gate-save, .wall-more, .lb-close,
+.stub-cta, .board-row > span, .ph, .gate-steps span { font-size: .95rem; }
+.t-price span { font-size: max(.16em, 15px); }
+.polaroid small { font-size: .95rem; }
+.board-row [data-flap] { font-size: clamp(1rem, 1.35vw, 1.25rem); }
+.reg-note { font-size: .95rem; }
+.btn-line { font-size: 1.1rem; }
+@media (max-width: 700px) {
+  body { font-size: 18px; }
+  .hdr { font-size: 1.05rem; }
+  .label, .kicker { font-size: 1.05rem; }
+  .slot { font-size: 1.05rem; }
+  .board-row [data-flap] { font-size: 1.05rem; }
+  .menu-foot { font-size: 1.25rem; }
+}
